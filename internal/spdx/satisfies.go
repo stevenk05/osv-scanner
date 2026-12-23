@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/google/osv-scanner/v2/pkg/models"
 )
@@ -141,16 +142,16 @@ func tokenise(license models.License) tokens {
 	current := ""
 
 	for _, c := range string(license) {
-		switch c {
-		case '(', ')', ' ':
+		switch {
+		case c == '(' || c == ')' || unicode.IsSpace(c):
 			// check if we've been accumulating a token, before processing the current character
 			if current != "" {
 				ts.tokens = append(ts.tokens, current)
 			}
 			current = ""
 
-			// spaces are only used to separate tokens, but are not tokens themselves
-			if c != ' ' {
+			// whitespace is only used to separate tokens, but is not a token itself
+			if c == '(' || c == ')' {
 				ts.tokens = append(ts.tokens, string(c))
 			}
 		default:

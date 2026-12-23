@@ -28,6 +28,22 @@ func TestSatisfies(t *testing.T) {
 		pass    [][]string
 		fail    [][]string
 	}{
+		// any whitespace separates tokens, not only spaces
+		{
+			license: "MIT\n",
+			pass:    [][]string{{"MIT"}},
+			fail:    [][]string{{"Apache-2.0"}},
+		},
+		{
+			license: "MIT\tOR\tApache-2.0",
+			pass:    [][]string{{"MIT"}, {"Apache-2.0"}},
+			fail:    [][]string{{"GPL-3.0-only"}},
+		},
+		{
+			license: "(MIT OR\nApache-2.0)\n",
+			pass:    [][]string{{"MIT"}, {"Apache-2.0"}},
+			fail:    [][]string{{"GPL-3.0-only"}},
+		},
 		// simple
 		{
 			license: "MIT",
